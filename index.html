@@ -283,6 +283,14 @@
   .dress-badge .dress-value{
     font-family:var(--display); font-size:1.1rem; color:var(--ink);
   }
+  .dress-swatches{
+    display:flex; justify-content:center; gap:.55rem; margin-top:.6rem;
+  }
+  .dress-swatches .swatch{
+    width:19px; height:19px; border-radius:50%;
+    border:2px solid var(--porcelain);
+    box-shadow:0 0 0 1px var(--line), 0 2px 5px rgba(0,0,0,.15);
+  }
   .map-frame{
     width:100%; height:280px; border:0; border-radius:2px;
     filter:grayscale(.25) contrast(1.02);
@@ -651,14 +659,21 @@
     .modal-card{padding:2rem 1.3rem;}
   }
   .passcode-card p{font-family:'EB Garamond', serif; font-style:italic; font-size:1rem; line-height:1.6;}
-  .passcode-field{margin-bottom:.6rem;}
+  .passcode-field{margin-bottom:.6rem; position:relative;}
   .passcode-field input{
     width:100%; border:1px solid var(--line); background:transparent;
-    padding:.9rem 1rem; font-family:'EB Garamond', serif; font-size:1.15rem;
-    color:var(--ink); text-align:center; letter-spacing:.2em;
+    padding:.9rem 4.4rem .9rem 1.1rem; font-family:'EB Garamond', serif; font-size:1.15rem;
+    color:var(--ink); letter-spacing:.15em;
     transition:border-color .3s ease;
   }
   .passcode-field input:focus{outline:none; border-color:var(--gold);}
+  .passcode-toggle{
+    position:absolute; right:.9rem; top:50%; transform:translateY(-50%);
+    font-family:var(--body-font); font-size:.66rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--gold); background:none; border:none; cursor:pointer; padding:.3rem .2rem;
+    transition:color .25s ease;
+  }
+  .passcode-toggle:hover{color:var(--bottle);}
   .passcode-error{
     color:#A24444; font-size:.78rem; font-family:var(--body-font);
     margin:.7rem 0 0; min-height:1.1em; opacity:0; transition:opacity .25s ease;
@@ -759,6 +774,12 @@
       <div class="dress-badge">
         <span class="dress-label">Dress code</span>
         <span class="dress-value" id="venue-dress-display"></span>
+        <div class="dress-swatches">
+          <span class="swatch" style="background:#D89AA6;" title="Rosé"></span>
+          <span class="swatch" style="background:#E8998D;" title="Coral"></span>
+          <span class="swatch" style="background:#F2B366;" title="Citrus"></span>
+          <span class="swatch" style="background:#F0C987;" title="Sunset gold"></span>
+        </div>
       </div>
       <br>
       <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
@@ -845,6 +866,7 @@
     <p>This little corner is kept just for close family and friends helping look after the guest list. Enter the passcode to see who's coming.</p>
     <div class="passcode-field">
       <input type="password" id="passcode-input" placeholder="Passcode" autocomplete="off">
+      <button type="button" class="passcode-toggle" id="passcode-toggle">Show</button>
     </div>
     <p class="passcode-error" id="passcode-error">That passcode doesn't look quite right — please try again.</p>
     <div class="passcode-actions">
@@ -1209,10 +1231,20 @@ async function revealGuestList(){
 const passcodeOverlay = document.getElementById('passcode-modal-overlay');
 const passcodeInput = document.getElementById('passcode-input');
 const passcodeError = document.getElementById('passcode-error');
+const passcodeToggle = document.getElementById('passcode-toggle');
+
+passcodeToggle.addEventListener('click', () => {
+  const showing = passcodeInput.type === 'text';
+  passcodeInput.type = showing ? 'password' : 'text';
+  passcodeToggle.textContent = showing ? 'Show' : 'Hide';
+  passcodeInput.focus();
+});
 
 function openPasscodeModal(){
   passcodeError.classList.remove('show');
   passcodeInput.value = '';
+  passcodeInput.type = 'password';
+  passcodeToggle.textContent = 'Show';
   passcodeOverlay.classList.add('show');
   setTimeout(() => passcodeInput.focus(), 300);
 }
